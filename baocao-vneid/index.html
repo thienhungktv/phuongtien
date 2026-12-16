@@ -72,7 +72,7 @@
 <body>
 
 <div class="bar">
-  <div class="hint">Đơn vị điền thông tin trực tiếp vào mẫu, bấm <b>Gửi báo cáo về Sở</b> (xác nhận gửi ở trang mở ra), sau đó bấm <b>In / Lưu PDF</b> để in, ký, đóng dấu và gửi bản giấy hoặc bản scan về Sở Xây dựng.</div>
+  <div class="hint">Đơn vị điền thông tin trực tiếp vào mẫu, bấm <b>Gửi báo cáo về Sở</b> để hoàn tất, sau đó bấm <b>In / Lưu PDF</b> để in, ký, đóng dấu và gửi bản giấy hoặc bản scan về Sở Xây dựng.</div>
   <div class="btns">
     <button class="ghost" type="button" id="btnPrint">In / Lưu PDF</button>
     <button class="primary" type="button" id="btnSend">Gửi báo cáo về Sở</button>
@@ -203,10 +203,12 @@
     ['1446263818','1609725212','1254589719','1344462286'].forEach(function(id){
       var c = document.querySelector('input[name="r'+id+'"]:checked'); if(c) add(id, c.value);
     });
-    var qs = new URLSearchParams(new FormData(post)).toString();
-    var url = 'https://docs.google.com/forms/d/e/1FAIpQLSdC6Ja1zNAy56QMo8AnPtzRJN2G8GECZEN9eAKliAe1a3k3EQ/viewform?usp=pp_url&' + qs;
-    var w = window.open(url, '_blank', 'noopener');
-    show('ok','Đã mở trang xác nhận của Sở với thông tin đã điền sẵn. <b>Vui lòng bấm “Gửi” ở cuối trang đó</b> để Sở nhận dữ liệu' + (w ? '' : ' (nếu trang không tự mở, <a href="'+url.replace(/"/g,'&quot;')+'" target="_blank" rel="noopener">bấm vào đây</a>)') + '. Sau đó bấm “In / Lưu PDF” để in, ký, đóng dấu và gửi bản giấy hoặc bản scan về Sở.');
+    var btn=$('#btnSend'); btn.disabled=true; btn.textContent='Đang gửi…';
+    var body=new URLSearchParams(new FormData(post)).toString();
+    var ACT='https://docs.google.com/forms/d/e/1FAIpQLSdC6Ja1zNAy56QMo8AnPtzRJN2G8GECZEN9eAKliAe1a3k3EQ/formResponse';
+    fetch(ACT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:body})
+      .then(function(){ btn.textContent='Đã gửi về Sở'; show('ok','Đã gửi báo cáo về Sở Xây dựng thành công. Vui lòng bấm “In / Lưu PDF”, ký, đóng dấu và gửi bản giấy hoặc bản scan về Sở.'); })
+      .catch(function(){ btn.disabled=false; btn.textContent='Gửi báo cáo về Sở'; show('err','Chưa gửi được. Vui lòng kiểm tra kết nối mạng và thử lại.'); });
   });
 })();
 </script>
