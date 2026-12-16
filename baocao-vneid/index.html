@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mẫu báo cáo thông tin tham gia tích hợp dịch vụ đặt vé xe khách trên ứng dụng VNeID</title>
+<style>
+  :root { --red:#b3261e; --ink:#111; --line:#222; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:#e9e6e1; font-family:"Times New Roman",Times,serif; color:var(--ink); font-size:15px; line-height:1.4; }
+  .bar { position:sticky; top:0; z-index:5; background:#fff; border-bottom:1px solid #d8d3cb; padding:10px 16px; display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
+  .bar .hint { font-size:13px; color:#555; max-width:560px; }
+  .btns { display:flex; gap:8px; }
+  button { font:600 14px system-ui,-apple-system,"Segoe UI",sans-serif; padding:9px 16px; border-radius:6px; border:1px solid var(--red); cursor:pointer; }
+  .primary { background:var(--red); color:#fff; }
+  .ghost { background:#fff; color:var(--red); }
+  button:disabled { opacity:.55; cursor:default; }
+  .paper { width:210mm; max-width:100%; margin:18px auto 40px; background:#fff; padding:16mm 20mm 18mm; box-shadow:0 2px 14px rgba(0,0,0,.18); }
+  .center { text-align:center; }
+  .tt { font-weight:700; text-transform:uppercase; font-size:16px; margin:0; }
+  .sub { font-style:italic; margin:2px 0; }
+  .note { font-style:italic; text-align:center; margin:8px 0 12px; }
+  .hd { display:grid; grid-template-columns: 1fr 1.25fr; gap:10px; margin:6px 0 8px; }
+  .hd .l { text-align:center; }
+  .hd .r { text-align:center; }
+  .hd b { display:block; }
+  .rule { width:56%; border-top:1px solid #000; margin:2px auto 6px; }
+  .l .rule { width:40%; }
+  h2 { font-size:15.5px; margin:14px 0 4px; text-transform:uppercase; }
+  table { width:100%; border-collapse:collapse; margin-bottom:4px; }
+  td { border:1px solid var(--line); padding:3px 7px; vertical-align:middle; }
+  td.k { width:36%; }
+  input[type=text], input[type=tel], input[type=email], textarea { width:100%; border:0; background:transparent; font:inherit; color:#0b2a6f; padding:3px 0; outline:none; }
+  td:focus-within { background:#fff8e6; }
+  textarea { resize:none; overflow:hidden; display:block; min-height:3.6em; line-height:1.55; background-image:repeating-linear-gradient(transparent 0, transparent calc(1.55em - 1px), #999 calc(1.55em - 1px), #999 1.55em); background-size:100% 1.55em; }
+  .inl { display:inline-block; width:auto; border-bottom:1px dotted #555; text-align:center; }
+  .opt { display:inline-flex; align-items:center; gap:6px; margin-right:14px; white-space:nowrap; cursor:pointer; }
+  .opt input { width:15px; height:15px; accent-color:var(--red); margin:0; }
+  .req { color:var(--red); }
+  .sign { display:grid; grid-template-columns: 1fr 1fr; margin-top:16px; }
+  .sign .nn { font-size:12.5px; }
+  .sign .nn b { display:block; font-style:italic; }
+  .sign .dd { text-align:center; }
+  .sign .dd b { font-size:15px; }
+  .sign .dd i { display:block; }
+  .sign .space { height:90px; }
+  .msg { font-family:system-ui,-apple-system,"Segoe UI",sans-serif; font-size:14px; margin:10px auto; max-width:210mm; padding:0 8px; }
+  .ok { background:#e7f4ea; border:1px solid #98c9a3; color:#1c5a2b; padding:10px 14px; border-radius:6px; }
+  .err { background:#fdeaea; border:1px solid #e2a3a0; color:#8a1c16; padding:10px 14px; border-radius:6px; }
+  .legal { font-family:system-ui,sans-serif; font-size:12px; color:#666; text-align:center; margin:-24px 0 30px; }
+  .print-only { display:none; }
+  @page { size:A4; margin:14mm 18mm; }
+  @media print {
+    body { background:#fff; font-size:13.5px; }
+    .bar, .msg, .legal { display:none !important; }
+    .paper { box-shadow:none; margin:0; padding:0; width:auto; }
+    td:focus-within { background:none; }
+    .req { display:none; }
+    .opt { margin-right:10px; }
+    tr, .sign { break-inside:avoid; }
+    h2 { break-after:avoid; }
+  }
+  @media (max-width: 700px) {
+    .paper { padding:14px 12px 20px; margin:8px auto 24px; }
+    .hd { grid-template-columns:1fr; }
+    td.k { width:42%; }
+    .sign { grid-template-columns:1fr; gap:10px; }
+    .opt { white-space:normal; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="hint">Đơn vị điền thông tin trực tiếp vào mẫu, bấm <b>Gửi báo cáo về Sở</b> (xác nhận gửi ở trang mở ra), sau đó bấm <b>In / Lưu PDF</b> để in, ký, đóng dấu và gửi bản giấy hoặc bản scan về Sở Xây dựng.</div>
+  <div class="btns">
+    <button class="ghost" type="button" id="btnPrint">In / Lưu PDF</button>
+    <button class="primary" type="button" id="btnSend">Gửi báo cáo về Sở</button>
+  </div>
+</div>
+<div class="msg" id="msg" hidden></div>
+
+<form id="f" class="paper" autocomplete="off" onsubmit="return false">
+  <div class="center">
+    <p class="tt">PHỤ LỤC</p>
+    <p class="tt">MẪU BÁO CÁO THÔNG TIN THAM GIA TÍCH HỢP DỊCH VỤ ĐẶT VÉ XE KHÁCH TRÊN ỨNG DỤNG VNeID</p>
+    <p class="sub">(Kèm theo Văn bản số ……… /SXD-QLVT ngày ……/12/2026 của Sở Xây dựng tỉnh Khánh Hòa)</p>
+  </div>
+  <p class="note">Ghi chú: Mẫu này áp dụng đối với các đơn vị kinh doanh vận tải hành khách theo tuyến cố định tham gia tích hợp dịch vụ đặt vé xe khách trên ứng dụng VNeID. Đơn vị điền thông tin, ký, đóng dấu và gửi về Sở Xây dựng (qua Phòng Quản lý vận tải).</p>
+
+  <div class="hd">
+    <div class="l">
+      <b>TÊN ĐƠN VỊ</b>
+      <b id="hdName" style="min-height:1.4em">……………………</b>
+      <div class="rule"></div>
+      <div>Số: <input type="text" class="inl" style="width:90px" id="soVB" placeholder="………"></div>
+    </div>
+    <div class="r">
+      <b>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</b>
+      <b>Độc lập - Tự do - Hạnh phúc</b>
+      <div class="rule"></div>
+      <i><input type="text" class="inl" style="width:90px" id="noi" placeholder="………">, ngày <input type="text" class="inl" style="width:34px" id="ng" placeholder="…"> tháng <input type="text" class="inl" style="width:34px" id="th" placeholder="…"> năm 2026</i>
+    </div>
+  </div>
+
+  <div class="center" style="margin-top:6px">
+    <p class="tt" style="font-size:15.5px">BÁO CÁO</p>
+    <p style="margin:0;font-weight:700">Thông tin tham gia tích hợp dịch vụ đặt vé xe khách<br>trên ứng dụng VNeID</p>
+    <p style="margin:6px 0 0">Kính gửi: Sở Xây dựng tỉnh Khánh Hòa (qua Phòng Quản lý vận tải).</p>
+  </div>
+
+  <h2>I. Thông tin đơn vị</h2>
+  <table>
+    <tr><td class="k">Tên đơn vị <span class="req">*</span></td><td><input type="text" id="e536435808" data-e="536435808" required></td></tr>
+    <tr><td class="k">Mã số thuế <span class="req">*</span></td><td><input type="text" data-e="522595739" required></td></tr>
+    <tr><td class="k">Số Giấy phép kinh doanh vận tải <span class="req">*</span></td><td><input type="text" data-e="876031469" required></td></tr>
+    <tr><td class="k">Địa chỉ trụ sở <span class="req">*</span></td><td><input type="text" data-e="1180485561" required></td></tr>
+    <tr><td class="k">Số tuyến cố định đang khai thác <span class="req">*</span></td><td><input type="text" data-e="1095657113" required></td></tr>
+  </table>
+
+  <h2>II. Thông tin đầu mối liên hệ</h2>
+  <table>
+    <tr><td class="k">Họ và tên</td><td><input type="text" data-e="1521431113"></td></tr>
+    <tr><td class="k">Chức vụ</td><td><input type="text" data-e="2072681915"></td></tr>
+    <tr><td class="k">Số điện thoại</td><td><input type="tel" data-e="951253638"></td></tr>
+    <tr><td class="k">Thư điện tử</td><td><input type="email" data-e="659212515"></td></tr>
+  </table>
+
+  <h2>III. Tình trạng sử dụng hệ thống bán vé điện tử</h2>
+  <table>
+    <tr><td class="k">Tình trạng sử dụng</td><td>
+      <label class="opt"><input type="radio" name="r1446263818" value="Đang sử dụng"> Đang sử dụng</label>
+      <label class="opt"><input type="radio" name="r1446263818" value="Chưa sử dụng"> Chưa sử dụng</label></td></tr>
+    <tr><td class="k">Tên hệ thống / phần mềm bán vé (nếu có)</td><td><input type="text" data-e="2059155529"></td></tr>
+    <tr><td class="k">Đơn vị cung cấp hệ thống (nếu có)</td><td><input type="text" data-e="477186376"></td></tr>
+    <tr><td class="k">Khả năng kết nối với Nền tảng</td><td>
+      <label class="opt"><input type="radio" name="r1609725212" value="Có khả năng kết nối"> Có khả năng kết nối</label>
+      <label class="opt"><input type="radio" name="r1609725212" value="Chưa có khả năng kết nối"> Chưa có khả năng kết nối</label>
+      <label class="opt"><input type="radio" name="r1609725212" value="Chưa xác định"> Chưa xác định</label></td></tr>
+  </table>
+
+  <h2>IV. Tình trạng kết nối và nhu cầu tích hợp lên nền tảng</h2>
+  <table>
+    <tr><td class="k">Tình trạng kết nối</td><td>
+      <label class="opt"><input type="radio" name="r1254589719" value="Đã kết nối"> Đã kết nối</label>
+      <label class="opt"><input type="radio" name="r1254589719" value="Đã đăng ký kết nối"> Đã đăng ký kết nối</label>
+      <label class="opt"><input type="radio" name="r1254589719" value="Chưa đăng ký kết nối"> Chưa đăng ký kết nối</label></td></tr>
+    <tr><td class="k">Nhu cầu đăng ký tích hợp dịch vụ đặt vé</td><td>
+      <label class="opt"><input type="radio" name="r1344462286" value="Có nhu cầu"> Có nhu cầu</label>
+      <label class="opt"><input type="radio" name="r1344462286" value="Chưa có nhu cầu"> Chưa có nhu cầu</label></td></tr>
+    <tr><td class="k">Thời gian dự kiến triển khai (nếu có nhu cầu)</td><td><input type="text" data-e="1377803437"></td></tr>
+    <tr><td class="k">Lý do (nếu chưa có nhu cầu)</td><td><input type="text" data-e="131911900"></td></tr>
+  </table>
+
+  <h2>V. Khó khăn, vướng mắc và đề xuất, kiến nghị (nếu có)</h2>
+  <textarea data-e="1044044548" id="kk" rows="3"></textarea>
+
+  <div class="sign">
+    <div class="nn"><b>Nơi nhận:</b>- Như trên;<br>- Lưu: …</div>
+    <div class="dd"><b>ĐẠI DIỆN ĐƠN VỊ</b><i>(Ký, ghi rõ họ tên, đóng dấu)</i><div class="space"></div></div>
+  </div>
+</form>
+
+<p class="legal">Dữ liệu gửi qua mẫu này được chuyển về Phòng Quản lý vận tải, Sở Xây dựng tỉnh Khánh Hòa.</p>
+
+<form id="post" method="GET" action="https://docs.google.com/forms/d/e/1FAIpQLSdC6Ja1zNAy56QMo8AnPtzRJN2G8GECZEN9eAKliAe1a3k3EQ/formResponse" style="display:none"></form>
+
+<script>
+(function(){
+  var $ = function(s,r){return (r||document).querySelector(s)};
+  var msg = $('#msg');
+  function show(cls, text){ msg.hidden=false; msg.innerHTML='<div class="'+cls+'">'+text+'</div>'; msg.scrollIntoView({block:'nearest'}); }
+
+  // Mirror unit name into the letterhead
+  var nameIn = $('[data-e="536435808"]');
+  nameIn.addEventListener('input', function(){ $('#hdName').textContent = nameIn.value.toUpperCase() || '……………………'; });
+
+  // Auto-grow textarea
+  var kk = $('#kk');
+  function grow(){ kk.style.height='auto'; kk.style.height=Math.max(kk.scrollHeight, 80)+'px'; }
+  kk.addEventListener('input', grow); grow();
+
+  // Default date
+  var d = new Date();
+  $('#ng').value = d.getDate(); $('#th').value = d.getMonth()+1;
+
+  $('#btnPrint').addEventListener('click', function(){ window.print(); });
+
+  // Chức vụ has no stored entry id here: look up below
+  var chucvuId = null;
+
+  $('#btnSend').addEventListener('click', function(){
+    var req = document.querySelectorAll('input[required]');
+    for (var i=0;i<req.length;i++){
+      if(!req[i].value.trim()){ req[i].focus(); show('err','Vui lòng điền đầy đủ các mục có dấu * (thông tin đơn vị).'); return; }
+    }
+    var post = $('#post'); post.innerHTML='';
+    function add(n,v){ if(v===''||v==null) return; var i=document.createElement('input'); i.type='hidden'; i.name='entry.'+n; i.value=v; post.appendChild(i); }
+    document.querySelectorAll('[data-e]').forEach(function(el){
+      var id = el.getAttribute('data-e');
+      if (/^\d+$/.test(id)) add(id, el.value.trim());
+    });
+    ['1446263818','1609725212','1254589719','1344462286'].forEach(function(id){
+      var c = document.querySelector('input[name="r'+id+'"]:checked'); if(c) add(id, c.value);
+    });
+    var qs = new URLSearchParams(new FormData(post)).toString();
+    var url = 'https://docs.google.com/forms/d/e/1FAIpQLSdC6Ja1zNAy56QMo8AnPtzRJN2G8GECZEN9eAKliAe1a3k3EQ/viewform?usp=pp_url&' + qs;
+    var w = window.open(url, '_blank', 'noopener');
+    show('ok','Đã mở trang xác nhận của Sở với thông tin đã điền sẵn. <b>Vui lòng bấm “Gửi” ở cuối trang đó</b> để Sở nhận dữ liệu' + (w ? '' : ' (nếu trang không tự mở, <a href="'+url.replace(/"/g,'&quot;')+'" target="_blank" rel="noopener">bấm vào đây</a>)') + '. Sau đó bấm “In / Lưu PDF” để in, ký, đóng dấu và gửi bản giấy hoặc bản scan về Sở.');
+  });
+})();
+</script>
+</body>
+</html>
