@@ -554,8 +554,8 @@ function xemTruoc(v) {
 /* ===== GIAO DIỆN ===== */
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id);
-/* Bản đặt trên hosting riêng được dung.py điền địa chỉ máy chủ Google vào đây */
-const MAY_CHU = 'https://script.google.com/macros/s/AKfycbyiTFsFljGd2KNUu7qdmuHwEoqpVGqJ9LRZSt3C6A1P3zgHTKM-yNuR5kt5MLlCwfzG0A/exec';
+/* Máy chủ lưu số liệu: Render (cùng máy chủ với hệ thống báo cáo Thông tư 36) */
+const MAY_CHU = 'https://tuyencodinh-api.onrender.com/api/tet';
 const HOSTING = MAY_CHU.indexOf('https://') === 0 || MAY_CHU.indexOf('http://localhost') === 0;
 const TREN_MANG = HOSTING || (typeof google !== 'undefined' && !!(google.script && google.script.run));
 const may = {
