@@ -170,7 +170,6 @@ function xuLy(kho, viec, d) {
     if (!u) loi('Không tìm thấy đơn vị.');
     const p = dot.find(x => x.id === b.dot) || loi('Không tìm thấy đợt báo cáo.');
     const ky = cacKy(p).find(k => k.ngay === b.ngay) || loi('Ngày báo cáo không thuộc đợt này.');
-    if (ngayVN(kho.bayGio()) < ky.ngay) loi('Chưa đến ngày báo cáo của kỳ này.');
     const L = LOAI[u.loai];
     const hang = (Array.isArray(b.hang) ? b.hang : []).slice(0, 300).map(h => {
       const r = {};
@@ -677,7 +676,6 @@ function trangVao() {
 function trangThai(dv, k) {
   const b = layBC(dv, k.ngay), han = Date.parse(k.han);
   if (b) return b.luc > han ? ['muon', 'Gửi muộn', b] : ['du', 'Đã gửi', b];
-  if (homNay() < k.ngay) return ['toi', 'Chưa đến', null];
   return S.du.bayGio > han ? ['qua', 'Quá hạn', null] : ['chua', 'Chưa gửi', null];
 }
 function chonKy(dv) {
@@ -685,7 +683,7 @@ function chonKy(dv) {
   return '<label for="dot" style="max-width:600px">Đợt báo cáo<select id="dot">' + S.du.dot.map(x => '<option value="' + esc(x.id) + '"' + (x.id === S.dot ? ' selected' : '') + '>' + esc(x.ten) + ' (' + ngayTat(x.tu) + ' – ' + ngayDu(x.den) + ')</option>').join('') + '</select></label>' +
     '<div class="ngay" role="group" aria-label="Kỳ báo cáo">' + cacKy(p).map(k => {
       const t = dv ? trangThai(dv, k) : null, am = laTetAm(p) && amLich(k.ngay);
-      return '<button data-v="ngay" data-x="' + k.ngay + '" aria-pressed="' + (k.ngay === S.ngay) + '"' + (dv && t[0] === 'toi' ? ' disabled' : '') + '><b>' + (p.kieu === 'tong' ? 'Cả đợt' : ngayTat(k.ngay)) + '</b><span>' + (am || 'Kỳ báo cáo') + '</span>' + (t ? '<span class="' + (t[0] === 'qua' ? 'tre' : '') + '">' + t[1] + '</span>' : '') + '</button>';
+      return '<button data-v="ngay" data-x="' + k.ngay + '" aria-pressed="' + (k.ngay === S.ngay) + '"' + '><b>' + (p.kieu === 'tong' ? 'Cả đợt' : ngayTat(k.ngay)) + '</b><span>' + (am || 'Kỳ báo cáo') + '</span>' + (t ? '<span class="' + (t[0] === 'qua' ? 'tre' : '') + '">' + t[1] + '</span>' : '') + '</button>';
     }).join('') + '</div>';
 }
 
@@ -715,7 +713,7 @@ function veForm(t, u) {
   t.innerHTML = (S.thay ? '<button class="nut nho" data-v="dongThay" style="margin-bottom:14px">Quay lại tổng hợp</button><h2 style="margin-bottom:14px">Nhập thay: ' + esc(u.ten) + '</h2>' : '') +
     chonKy(u.id) + '<section class="khoi">' +
     '<div class="hang dan"><div><h2>' + L.ngan + (p.kieu === 'tong' ? ', ' + ngayTat(p.tu) + ' đến hết ' + ngayDu(p.den) : ', ngày ' + ngayDu(k.ngay)) + '</h2><p class="phu">' + L.mau + ' kèm Kế hoạch số 15076/KH-SXD. Hạn gửi ' + p.gio.replace(':', ' giờ ') + ' ngày ' + ngayDu(congNgay(k.ngay, 1)) + '.</p></div></div>' +
-    (toi ? '<p class="bao" style="margin-top:16px">Kỳ này mở nhập từ ngày ' + ngayDu(k.ngay) + '.</p></section>' :
+    ((toi ? '<p class="bao canh" style="margin-top:14px">Kỳ này chưa kết thúc (ngày ' + ngayDu(k.ngay) + '). Đơn vị vẫn nhập và gửi trước được; khi có số liệu chính thức thì sửa và gửi lại, Sở lấy bản mới nhất.</p>' : '') +
       (F.tin ? '<p class="bao" role="status" style="margin-top:14px">' + esc(F.tin) + '</p>' : F.tuNhap ? '<p class="bao canh" style="margin-top:14px">Đang mở bản nhập dở trên máy này, chưa gửi về Sở.</p>' : F.daGui ? '<p class="bao" style="margin-top:14px">Đã gửi lúc ' + gioVN(F.daGui.luc) + (F.daGui.nhapThay ? ' (Sở nhập thay)' : '') + '. Sửa và gửi lại thì Sở lấy bản mới nhất.</p>' : F.chep ? '<p class="bao" style="margin-top:14px">Đã chép sẵn cột ' + L.chu.map(c => c[1]).join(', ') + ' từ báo cáo gần nhất, chỉ cần điền số.</p>' : '') +
       '<p class="phu" style="margin:14px 0 10px">Nhập số thực hiện trong kỳ. Ghi 0 nếu không phát sinh, để trống nếu chưa có số liệu. Có thể chép cả vùng ô từ Excel rồi dán vào ô đầu tiên.</p>' +
       '<p class="bao" style="margin-bottom:12px">Cột <b>cùng kỳ năm ' + namCK(p) + '</b> do đơn vị tự điền, lấy số thực hiện của đợt tương ứng năm ' + namCK(p) + '. Hệ thống tự tính tỷ lệ tăng, giảm.</p>' +
@@ -724,7 +722,7 @@ function veForm(t, u) {
       '<div class="khoi"><label for="ghiChu">Nguyên nhân biến động và nhu cầu hỗ trợ<textarea id="ghiChu" rows="3" maxlength="3000">' + esc(F.ghiChu) + '</textarea></label>' +
       '<div class="luoi" style="margin-top:16px">' + [['nguoiLap', 'Người lập', 1], ['dienThoai', 'Điện thoại', 1], ['daiDien', 'Đại diện đơn vị', 0]].map(x => '<label for="' + x[0] + '">' + x[1] + '<input id="' + x[0] + '" value="' + esc(F[x[0]]) + '"' + (x[2] ? ' required' : '') + (x[0] === 'dienThoai' ? ' inputmode="tel" maxlength="30"' : ' maxlength="100"') + '></label>').join('') + '</div></div>' +
       '<div class="khoi" id="chan"></div></form></section>');
-  if (!toi) { veHang(); veChan(); }
+  veHang(); veChan();
 }
 function veHang() {
   const F = S.F, L = LOAI[F.u.loai];
@@ -800,7 +798,7 @@ function trangTongHop() {
     (coXB ? '' : '<p class="bao canh" style="margin-top:12px">Chưa có doanh nghiệp xe buýt nào. Thêm ở mục Đơn vị và đợt báo cáo.</p>') +
     '<p class="phu" style="margin:6px 0 12px">Bấm vào ô để xem, sửa hoặc nhập thay khi đơn vị gửi qua Zalo, email.</p>' +
     '<div class="cuon"><table class="tien"><thead><tr><th>Đơn vị</th>' + ks.map(k => '<th class="' + (k.ngay === S.ngay ? 'chon' : '') + '">' + (p.kieu === 'tong' ? 'Cả đợt' : ngayTat(k.ngay)) + '</th>').join('') + '</tr></thead><tbody>' +
-    S.du.donVi.map(u => '<tr><td>' + esc(u.ten) + '</td>' + ks.map(k => { const t = trangThai(u.id, k); return '<td><button class="o ' + (t[0] === 'toi' ? 'chua' : t[0]) + '" data-v="thay" data-x="' + esc(u.id) + '" data-n="' + k.ngay + '"' + (t[0] === 'toi' ? ' disabled' : '') + ' title="' + (t[2] ? 'Gửi lúc ' + gioVN(t[2].luc) + ', ' + esc(t[2].nguoiLap) + ' – ' + esc(t[2].dienThoai) : '') + '">' + t[1] + '</button></td>'; }).join('') + '</tr>').join('') + '</tbody></table></div></section>' +
+    S.du.donVi.map(u => '<tr><td>' + esc(u.ten) + '</td>' + ks.map(k => { const t = trangThai(u.id, k); return '<td><button class="o ' + t[0] + '" data-v="thay" data-x="' + esc(u.id) + '" data-n="' + k.ngay + '" title="' + (t[2] ? 'Gửi lúc ' + gioVN(t[2].luc) + ', ' + esc(t[2].nguoiLap) + ' – ' + esc(t[2].dienThoai) : '') + '">' + t[1] + '</button></td>'; }).join('') + '</tr>').join('') + '</tbody></table></div></section>' +
     '<section class="khoi"><h2 style="margin-bottom:12px">Lượt khách theo lĩnh vực</h2><div class="cuon"><table class="kq"><thead><tr><th>Lĩnh vực</th><th class="so">' + (p.kieu === 'tong' ? 'Cả đợt' : 'Ngày ' + ngayTat(S.ngay)) + '</th><th class="so">So cùng kỳ năm ' + namCK(p) + '</th><th class="so">Lượt phương tiện</th>' + (p.kieu === 'ngay' ? '<th class="so">Lũy kế từ ' + ngayTat(p.tu) + '</th><th class="so">So cùng kỳ năm ' + namCK(p) + '</th>' : '') + '</tr></thead><tbody>' + dong + '</tbody></table></div><p class="phu" style="margin-top:8px">Dấu * là còn ô chưa có số liệu.</p></section>' +
     (ghi.length ? '<section class="khoi"><h2>Đơn vị phản ánh trong kỳ</h2>' + ghi.map(x => '<p class="gy" style="font-size:16px;margin-top:10px"><b>' + esc(x[0].ten) + ':</b> ' + esc(x[1].ghiChu) + '</p>').join('') + '</section>' : '');
 }
